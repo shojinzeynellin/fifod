@@ -149,6 +149,16 @@ async def enqueue_task(db: AsyncSession, attachment_id: uuid.UUID) -> Processing
 
 
 async def get_task(task_id: uuid.UUID, db: AsyncSession) -> ProcessingTask | None:
+    """
+    Retrieve a single processing task by its ID.
+
+    Args:
+        task_id (uuid.UUID): Unique identifier of the task.
+        db (AsyncSession): SQLAlchemy async database session.
+
+    Returns:
+        ProcessingTask | None: The task object if found, None otherwise.
+    """
     result = await db.execute(
         select(ProcessingTask).where(ProcessingTask.id == task_id)
     )
@@ -157,6 +167,15 @@ async def get_task(task_id: uuid.UUID, db: AsyncSession) -> ProcessingTask | Non
 
 
 async def get_tasks(db: AsyncSession) -> Sequence[ProcessingTask]:
+    """
+    Retrieve all processing tasks, ordered by creation date (newest first).
+
+    Args:
+        db (AsyncSession): SQLAlchemy async database session.
+
+    Returns:
+        Sequence[ProcessingTask]: List of all tasks in descending creation order.
+    """
     result = await db.execute(
         select(ProcessingTask).order_by(ProcessingTask.created_at.desc())
     )
