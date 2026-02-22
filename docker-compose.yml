@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Persist uploaded files outside the container
+      - fifod_files:/app/files
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fifod}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fifod}
+      POSTGRES_DB: ${POSTGRES_DB:-fifod}
+    volumes:
+      - fifod_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fifod"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  fifod_pg_data:
+  fifod_files:
